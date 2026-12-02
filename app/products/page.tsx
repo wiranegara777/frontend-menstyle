@@ -1,12 +1,12 @@
 'use client'
 
 import { Backdrop, Box, Button, Card, CircularProgress, Drawer, FormControlLabel, Grid, Pagination, Radio, RadioGroup, Skeleton, Typography, useMediaQuery, useTheme } from "@mui/material";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import ProductCard from "@/app/ui/product/product-card";
 import { getProductsApi, getProductBrandsApi, getProductCategoriesApi, getProductColoursApi } from '@/app/lib/products-api'
 import ProductFilter from "@/app/ui/product/product-filter";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Filter, Filter1Outlined, FilterAlt, SortOutlined } from "@mui/icons-material";
+import { FilterAlt, SortOutlined } from "@mui/icons-material";
 
 export default function ProductsPage() {
   return (
@@ -16,6 +16,15 @@ export default function ProductsPage() {
       </Suspense>
     </>
   )
+}
+
+const defaultFilters = {
+  category_ids: [],
+  brand_ids: [],
+  colour_ids: [],
+  sizes: [],
+  sort_by: 'new_products',
+  page: 1
 }
 
 const ProductsView = () => {
@@ -35,14 +44,7 @@ const ProductsView = () => {
   const [isSortByOpen, setIsSortByOpen] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const [filters, setFilters] = useState({
-    category_ids: [],
-    brand_ids: [],
-    colour_ids: [],
-    sizes: [],
-    sort_by: 'new_products',
-    page: 1
-  })
+  const [filters, setFilters] = useState(defaultFilters)
 
   const [brands, setBrands] = useState([])
   const [categories, setCategories] = useState([])
@@ -132,6 +134,11 @@ const ProductsView = () => {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
   }
 
+  const handleClickPagination = (e,value) => {
+    handleChangeFilter({ page: value })
+  }    
+
+
   return (
     <>
       <Grid container spacing={2} sx={{ mt: 2, alignItems: 'start' }}>
@@ -166,7 +173,7 @@ const ProductsView = () => {
           sx={{ justifyContent: isMobile ? 'center' : 'flex-start' }} 
           size={ isMobile ? 12 : 10 }
         >
-          <Grid size={12} sx={{ mx: isMobile ? 0 : 2 }}>
+          <Grid size={12} sx={{ ml: isMobile ? 0 : 4 }}>
             { query && (
               <Box sx={{display: 'flex', alignItems: 'center'}}>
                 <Typography sx={{mx:2}}>Result products: {`${query}`}</Typography>
@@ -230,7 +237,7 @@ const ProductsView = () => {
               <Pagination
                 count={meta.total_pages}
                 page={meta.current_page}
-                onChange={(e,value) => handleChangeFilter({ page: value })}
+                onChange={handleClickPagination}
                 showFirstButton
                 showLastButton
                 size="small"

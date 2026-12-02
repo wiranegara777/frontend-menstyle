@@ -18,9 +18,7 @@ export default function ProductFilter({
     categories=[],
     brands=[],
     colours=[]
-}) {
-  const [open, setOpen] = useState(false);
-  
+}) {  
   // Filter State
   const [selectedCategories, setSelectedCategories] = useState(filters?.category_ids || []);
   const [selectedSizes, setSelectedSizes] = useState(filters?.sizes || []);
@@ -34,15 +32,6 @@ export default function ProductFilter({
     setList(updatedList);
     handleChangeFilter({[key]: updatedList})
   };
-
-
-  // const pluckId = (items) => {
-  //     const ids = items.map(({ id }) => id)
-  //     return ids
-  // }
-
-  console.log('selected cloors', selectedColours)
-  console.log('filters', filters)
 
   return (
     <Box>
@@ -138,12 +127,6 @@ export default function ProductFilter({
             ))}
           </Box>
         </Box>
-
-        {/* Footer Actions */}
-        {/* <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 2, display: 'flex', gap: 2 }}>
-          <Button variant="outlined" fullWidth onClick={handleClear}>Clear All</Button>
-          <Button variant="contained" fullWidth onClick={handleApply}>Apply</Button>
-        </Box> */}
       </Box>
       {/* </Drawer> */}
     </Box>
