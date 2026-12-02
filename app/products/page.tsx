@@ -1,16 +1,29 @@
 'use client'
 
-import { Box, Button, Card, Drawer, FormControlLabel, Grid, Pagination, Radio, RadioGroup, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { Backdrop, Box, Button, Card, CircularProgress, Drawer, FormControlLabel, Grid, Pagination, Radio, RadioGroup, Skeleton, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { Suspense, useEffect, useState } from "react";
 import ProductCard from "@/app/ui/product/product-card";
 import { getProductsApi, getProductBrandsApi, getProductCategoriesApi, getProductColoursApi } from '@/app/lib/products-api'
 import ProductFilter from "@/app/ui/product/product-filter";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Filter, Filter1Outlined, FilterAlt, SortOutlined } from "@mui/icons-material";
 
-export default  function ProductsPage() {
+export default function ProductsPage() {
+  return (
+    <>
+      <Suspense fallback={<Skeleton />}>
+        <ProductsView />
+      </Suspense>
+    </>
+  )
+}
+
+const ProductsView = () => {
   const searchParams = useSearchParams()
   const query = searchParams.get('name')
   const router = useRouter()
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const pathname = usePathname()
 
   const [products, setProducts] = useState([])
@@ -19,7 +32,8 @@ export default  function ProductsPage() {
     total_pages: 1,
     per_page: 10
   })
-  const [isSortByOpen, setIsSortByOpen] = useState()
+  const [isSortByOpen, setIsSortByOpen] = useState(false)
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [filters, setFilters] = useState({
     category_ids: [],
@@ -35,38 +49,40 @@ export default  function ProductsPage() {
   const [colours, setColours] = useState([])
 
   const getProducts = async () => {
-      try {
-        const response = await getProductsApi(filters)
-        setProducts(response.data);
-        setMeta(response.meta)
-      } catch (err) {
-        console.error(err);
-        alert(err)
-      } finally {
-        setIsLoading(false);
-      }
+    setIsLoading(true)
+    try {
+      const response = await getProductsApi(filters)
+      const res = await response.json()
+  
+      setProducts(res.data);
+      setMeta(res.meta)
+    } catch (err) {
+      console.error(err);
+      alert(err)
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   const getFilterOptions = async () => {
-      try {
-        const brandRes = await getProductBrandsApi()
-        const colourRes = await getProductColoursApi()
-        const categoryRes = await getProductCategoriesApi()
-        
-        setBrands(brandRes)
-        setColours(colourRes)
-        setCategories(categoryRes)
-      } catch (err) {
-        console.error(err);
-        alert(err)
-      } finally {
-        setIsLoading(false);
-      }
+    try {
+      const brandRes = await getProductBrandsApi()
+      const colourRes = await getProductColoursApi()
+      const categoryRes = await getProductCategoriesApi()
+      
+      setBrands(brandRes)
+      setColours(colourRes)
+      setCategories(categoryRes)
+    } catch (err) {
+      console.error(err);
+      alert(err)
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   // re-fetch products whenever filter change
   useEffect(() => {
-    setIsLoading(true)
     const t = setTimeout(()=>{
       getProducts()
     }, 400) // 400ms Debounce
@@ -88,7 +104,11 @@ export default  function ProductsPage() {
   },[])
 
   const toggleSortByDrawer = (isOpen) => {
-      setIsSortByOpen(isOpen)
+    setIsSortByOpen(isOpen)
+  }
+
+  const toggleFilter = (isOpen) => {
+    setIsFilterOpen(isOpen)
   }
 
   const handleChangeSortBy = (event) => {
@@ -114,7 +134,6 @@ export default  function ProductsPage() {
 
   return (
     <>
-      { isLoading && <Typography variant="h4">Loading</Typography> }
       <Grid container spacing={2} sx={{ mt: 2, alignItems: 'start' }}>
         {/* PRODUCT FILTER */}
         <Grid 
@@ -134,37 +153,80 @@ export default  function ProductsPage() {
           />
         </Grid>
 
-        {/* PRODUCT LIST */}
-        <Grid size={10}>
-           <Box>
-              { query && (
-                <Box sx={{display: 'flex', alignItems: 'center'}}>
-                  <Typography sx={{mx:2}}>Result products: {`${query}`}</Typography>
-                  <Button variant="outlined" onClick={clearSearch}>Reset Result</Button>
-                </Box>
-                ) }
-              <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
-                  <Typography variant="h6" color="secondary" sx={{ fontWeight:'medium', m:3 }}>PRODUCT LIST</Typography>
-                  <Button onClick={() => toggleSortByDrawer(true)} variant="outlined">Sort By</Button>
-              </Box>
-          
-              {/* product list card */}
-              <Box
-                  sx={{
-                      display: 'flex',
-                      gap: 3,
-                      flexWrap: 'wrap',
-                      p:3
-                  }}
-                  >
-                      {
-                          products.map((product, index)=>(
-                              <ProductCard key={index} product={product}/>
-                          ))
-                      }
-              </Box>
+        <Backdrop
+          sx={(theme) => ({ color: '#fff', zIndex: theme.zIndex.drawer + 1}) }
+          open={isLoading}
+        >
+          <CircularProgress color="inherit" />
+        </Backdrop>
 
-              {/* pagination */}
+        {/* PRODUCT LIST */}
+        <Grid
+          container
+          sx={{ justifyContent: isMobile ? 'center' : 'flex-start' }} 
+          size={ isMobile ? 12 : 10 }
+        >
+          <Grid size={12} sx={{ mx: isMobile ? 0 : 2 }}>
+            { query && (
+              <Box sx={{display: 'flex', alignItems: 'center'}}>
+                <Typography sx={{mx:2}}>Result products: {`${query}`}</Typography>
+                <Button variant="outlined" onClick={clearSearch}>Reset Result</Button>
+              </Box>
+              ) }
+            <Typography 
+                variant="h6" 
+                color="secondary" 
+                sx={{ fontWeight:'medium' }}
+              >
+              PRODUCT LIST
+            </Typography>
+            <Box 
+              sx={{
+                my: 2,
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center'
+              }}
+            >
+              <Box>
+                <Button 
+                  size={ isMobile ? 'small' : 'medium' }
+                  onClick={() => toggleFilter(true)} 
+                  variant="outlined"
+                  startIcon={ <FilterAlt /> }
+                >
+                  Filter
+                </Button>
+              </Box>
+              <Box>
+                <Button 
+                  size={ isMobile ? 'small' : 'medium' }
+                  onClick={() => toggleSortByDrawer(true)} 
+                  variant="outlined"
+                  startIcon={ <SortOutlined /> }
+                >
+                  Sort By
+                </Button>
+              </Box>
+            </Box>
+        
+            {/* product list card */}
+            <Grid
+              container
+              spacing={2}
+              sx={{ justifyContent: isMobile ? 'center' : 'flex-start'}}
+            >
+              {
+                 products.map((product, index)=>(
+                  <Grid key={index} sx={{ display: 'flex' }}>  
+                    <ProductCard key={index} product={product}/>
+                  </Grid>
+                ))
+              }
+            </Grid>
+
+            {/* pagination */}
+            <Box sx={{display: 'flex', justifyContent: 'center', mt: 3 }}>
               <Pagination
                 count={meta.total_pages}
                 page={meta.current_page}
@@ -172,26 +234,43 @@ export default  function ProductsPage() {
                 showFirstButton
                 showLastButton
                 size="small"
-                sx={{ justifyContent: 'center' }}
               />
+            </Box>
 
-              {/* sort by drawer */}
-              <Drawer
-                  anchor="right"
-                  open={isSortByOpen}
-                  onClose={()=>{toggleSortByDrawer(false)}}
-              >
-                  <Box sx={{m:2, minWidth: 300}}>
-                      <Typography sx={{mb: 2}}>Sort By</Typography>
-                      <RadioGroup value={filters?.sort_by} onChange={handleChangeSortBy}>
-                          <FormControlLabel value="new_products" control={<Radio />} label="New Products" />
-                          <FormControlLabel value="old_products" control={<Radio />} label="Old Products" />
-                          <FormControlLabel value="lowest_price" control={<Radio />} label="Lowest Price" />
-                          <FormControlLabel value="highest_price" control={<Radio />} label="Highest Price" />
-                      </RadioGroup>
-                  </Box>
-              </Drawer>
-          </Box>
+            {/* sort by drawer */}
+            <Drawer
+              anchor="right"
+              open={isSortByOpen}
+              onClose={()=>{toggleSortByDrawer(false)}}
+            >
+              <Box sx={{m:2, minWidth: isMobile ? 200 : 300 }}>
+                <Typography sx={{mb: 2}}>Sort By</Typography>
+                <RadioGroup value={filters?.sort_by} onChange={handleChangeSortBy}>
+                  <FormControlLabel value="new_products" control={<Radio />} label="New Products" />
+                  <FormControlLabel value="old_products" control={<Radio />} label="Old Products" />
+                  <FormControlLabel value="lowest_price" control={<Radio />} label="Lowest Price" />
+                  <FormControlLabel value="highest_price" control={<Radio />} label="Highest Price" />
+                </RadioGroup>
+              </Box>
+            </Drawer>
+
+            {/* mobile filter drawer */}
+            <Drawer
+              anchor="left"
+              open={isFilterOpen}
+              onClose={()=>{toggleFilter(false)}}
+            >
+              <Box sx={{ maxWidth: 300, pr:3, overflowX:'hidden' }}>
+                <ProductFilter 
+                  filters={filters}
+                  handleChangeFilter={handleChangeFilter}
+                  brands={brands}
+                  colours={colours}
+                  categories={categories}
+                />
+              </Box>
+            </Drawer>
+          </Grid>
         </Grid>
       </Grid>
     </>

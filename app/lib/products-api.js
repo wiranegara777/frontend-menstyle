@@ -7,6 +7,16 @@ export const getProductsApi = async (params={}) => {
 
     const res = await fetch(url);
     
+    // if (!res.ok) throw new Error(`API error: ${res.status}`);
+    return res;   
+}
+
+export const getProductsShowApi = async (id) => {
+    // construct the url with params
+    const url = fetchUrlParamsBuilder('/api/v1/products', {})
+
+    const res = await fetch(`${url}/${id}`);
+    
     if (!res.ok) throw new Error(`API error: ${res.status}`);
     return res.json();   
 }
