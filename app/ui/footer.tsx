@@ -5,10 +5,12 @@ import { Badge, Box, Grid, IconButton, Menu, MenuItem, Paper, Stack, Typography 
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useAuth } from "@/app/providers/auth-provider"
+import { useCart } from "@/app/providers/cart-provider"
 
 export default function Footer() {
   const router = useRouter()
   const { customer, logout } = useAuth()
+  const { count } = useCart()
 
   const handleClickHome = () => {
     router.push('/')
@@ -90,7 +92,7 @@ export default function Footer() {
             >
               <Badge
                 color="secondary" 
-                badgeContent={0} 
+                badgeContent={ count } 
                 showZero
               >
                 <ShoppingBagOutlined sx={{ height:28, width:28 }} />

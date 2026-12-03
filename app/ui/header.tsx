@@ -4,13 +4,15 @@ import { AccountCircle, Logout, PersonAdd, SearchOutlined, ShoppingBagOutlined }
 import { Grid, Stack, Box, Typography, TextField, Paper, Tooltip, IconButton, MenuItem, Menu, Badge } from "@mui/material"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { useAuth } from "../providers/auth-provider"
+import { useAuth } from "@/app/providers/auth-provider"
 import Link from "next/link"
+import { useCart } from "@/app/providers/cart-provider"
 
 export default function Header() {
     const [query, setQuery] = useState('')
     const router = useRouter()
     const { customer, logout } = useAuth()
+    const { count } = useCart()
     
     const handleSearch = (event: React.FormEvent) => {
         if (query.trim()){
@@ -107,7 +109,7 @@ export default function Header() {
                   >
                     <Badge 
                       color="secondary" 
-                      badgeContent={0} 
+                      badgeContent={ count } 
                       showZero
                     >
                       <ShoppingBagOutlined 
