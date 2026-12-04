@@ -44,8 +44,7 @@ export default function ProductsDetailPage ({ params }) {
   },[id])
 
   const handleClickAddCart = () => {
-    addCartItem(product.id)
-    // router.push('/cart')
+    addCartItem(product)
   }
 
   const formatRupiah = (price='') => {

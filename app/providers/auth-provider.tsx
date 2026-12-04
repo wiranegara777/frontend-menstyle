@@ -22,6 +22,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const TOKEN_KEY = 'auth_token'
+const CART_KEY = 'customer_cart'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [customer, setCustomer] = useState(null);
@@ -52,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setCustomer(null);
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(CART_KEY)
     enqueueSnackbar('Logout success', {
       variant: 'success'
     })
