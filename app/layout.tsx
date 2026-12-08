@@ -13,7 +13,7 @@ import { CartProvider } from "./providers/cart-provider";
 import { usePathname } from "next/navigation";
 import { SnackbarProvider } from "notistack";
 import { AuthProvider } from "./providers/auth-provider";
-
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -26,36 +26,46 @@ const geistMono = Geist_Mono({
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const pathname = usePathname()
-  const noLayoutPaths = ["/login","/register"]
+  const noLayoutPaths = ["/login","/register","/checkout"]
   const shouldHide = noLayoutPaths.includes(pathname)
+
+  
+
+  const theme = createTheme({
+    shape: {
+      borderRadius: 14, // replaces the default 4px
+    },
+  });
 
   return (
     <html lang="en">
-      <body style={{ backgroundColor: '#F9FAFB', margin: '0px'}}>
-        <SnackbarProvider
-          maxSnack={3} // Stack up to 3 alerts
-          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-          style={{
-            position: 'fixed',
-            top: 20,
-            right: 20,
-            zIndex: 1300, // Ensure it floats above other UI
-            width: 'auto'
-          }}
-        >
-          <AuthProvider>
-              <CartProvider>
-              
-                { !shouldHide && <Header /> }
-                  <Box sx={{ px:2 }}>
-                    {children}
-                  </Box>
-                { !shouldHide && <Footer /> }
-              
-              </CartProvider>
-          </AuthProvider>
-        </SnackbarProvider>
-      </body>
+      <ThemeProvider theme={theme}>
+        <body style={{ backgroundColor: '#F9FAFB', margin: '0px'}}>
+          <SnackbarProvider
+            maxSnack={3} // Stack up to 3 alerts
+            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            style={{
+              position: 'fixed',
+              top: 40,
+              right: 20,
+              zIndex: 1300, // Ensure it floats above other UI
+              width: 'auto'
+            }}
+          >
+            <AuthProvider>
+                <CartProvider>
+                
+                  { !shouldHide && <Header /> }
+                    <Box sx={{ px:2 }}>
+                      {children}
+                    </Box>
+                  { !shouldHide && <Footer /> }
+                
+                </CartProvider>
+            </AuthProvider>
+          </SnackbarProvider>
+        </body>
+      </ThemeProvider>
     </html>
   );
 }
