@@ -1,35 +1,17 @@
 'use client'
 
-import { Geist, Geist_Mono } from "next/font/google";
-import Header from "./ui/header";
-import Footer from "./ui/footer";
-
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
-import { Box } from "@mui/material";
 import { CartProvider } from "./providers/cart-provider";
-import { usePathname } from "next/navigation";
 import { SnackbarProvider } from "notistack";
 import { AuthProvider } from "./providers/auth-provider";
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { Suspense } from "react";
+import { LayoutShell } from "./layout-shell";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const pathname = usePathname()
-  const noLayoutPaths = ["/login","/register","/checkout"]
-  const shouldHide = noLayoutPaths.includes(pathname)
-
-  
 
   const theme = createTheme({
     shape: {
@@ -52,17 +34,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               width: 'auto'
             }}
           >
-            <AuthProvider>
-                <CartProvider>
-                
-                  { !shouldHide && <Header /> }
-                    <Box sx={{ px:2 }}>
+            <Suspense fallback={null}>
+              <AuthProvider>
+                  <CartProvider>
+                    <LayoutShell>
                       {children}
-                    </Box>
-                  { !shouldHide && <Footer /> }
-                
-                </CartProvider>
-            </AuthProvider>
+                    </LayoutShell>
+                  </CartProvider>
+              </AuthProvider>
+            </Suspense>
           </SnackbarProvider>
         </body>
       </ThemeProvider>
