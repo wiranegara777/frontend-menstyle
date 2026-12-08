@@ -5,6 +5,8 @@ import { useCart } from "@/app/providers/cart-provider";
 import { Suspense } from "react";
 import { useRouter } from "next/navigation"
 import CartItemCard from "@/app/ui/cart-item/cart-item-card";
+import { useAuth } from "../providers/auth-provider";
+import { useSnackbar } from "notistack";
 
 export default function CartPage() {
   return (
@@ -16,17 +18,29 @@ export default function CartPage() {
   )
 }
 
+const SELECTED_ITEM_KEY = 'selectedCheckoutItems'
+
 const CartView = () => {
+  const { customer } = useAuth()
   const router = useRouter()
+  const { enqueueSnackbar } = useSnackbar()
   const { cartItems, count, total, removeCartItem } = useCart()
- 
+
   const handleClickRemove = (productId) => {
     // remove from local storage
     removeCartItem(productId)
   }
 
   const handleCheckout = () => {
-    router.push('/checkout')
+    if (customer) {
+      router.push('/checkout')
+      localStorage.setItem(SELECTED_ITEM_KEY, JSON.stringify(cartItems))  
+    } else {
+      enqueueSnackbar('Please first Login first before doing checkout', {
+        variant: 'error'
+      })
+      router.push('/login')
+    }
   }
 
   const formatRupiah = (price) => {
@@ -125,6 +139,7 @@ const CartView = () => {
             sx={{ mt:2 }}
             variant="contained" 
             onClick={handleCheckout}
+            disabled={ count === 0 }
             size="large"
             fullWidth
           >
