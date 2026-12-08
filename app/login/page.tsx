@@ -8,6 +8,7 @@ import {
 import { loginApi } from '@/app/lib/customers-api'
 import { useSnackbar } from 'notistack';
 import { useAuth } from '../providers/auth-provider';
+import Link from 'next/link';
 
 const TOKEN_KEY = 'auth_token'
 
@@ -97,6 +98,15 @@ export default function LoginPage() {
             {isSubmitting ? 'Logging…' : 'Login'}
           </Button>
         </form>
+
+        <Typography sx={{mt: 2}}>
+          Doesnt have any account yet? 
+          <Link href="/register" passHref>
+            <Typography sx={{ml: 1, fontWeight: 'bold'}} component="span">
+              Register
+            </Typography>
+          </Link>
+        </Typography>
       </Paper>
     </Container>
   );

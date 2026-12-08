@@ -57,8 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     enqueueSnackbar('Logout success', {
       variant: 'success'
     })
-    // set local storage nu
-    // optionally call fetch('/api/auth/logout', { method: 'POST' })
   };
 
   return (

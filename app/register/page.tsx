@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 import { createCustomersApi } from '@/app/lib/customers-api'
 import { useSnackbar } from 'notistack';
+import Link from 'next/link';
 
 const formIntialValues = {
   name: '',
@@ -128,6 +129,15 @@ export default function RegisterPage() {
             {isSubmitting ? 'Creating account…' : 'Create Account'}
           </Button>
         </form>
+
+        <Typography sx={{mt: 2}}>
+          Already have an account? 
+          <Link href="/login" passHref>
+            <Typography sx={{ml: 1, fontWeight: 'bold'}} component="span">
+              Login
+            </Typography>
+          </Link>
+        </Typography>
       </Paper>
     </Container>
   );
