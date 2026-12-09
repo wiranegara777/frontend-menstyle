@@ -8,7 +8,7 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { useRouter } from "next/navigation";
 
-export default function BannerCarousel() {
+export default function BannerCarousel({reverse=false}) {
     const router = useRouter()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
@@ -26,7 +26,7 @@ export default function BannerCarousel() {
         pauseOnFocus: false,
     }
 
-    const bannerConstant = [{
+    let bannerData = [{
         title: 'PREMIUM ITEMS',
         description: 'Unlock Your Style now with our Premium collection.',
         image: '/banner/banner-1.jpg'
@@ -40,11 +40,13 @@ export default function BannerCarousel() {
         image: '/banner/banner-3.jpg'
     }]
 
+    if (reverse) bannerData = bannerData.reverse()
+
     const handleClick = () => { 
         router.push('/products')
      }
 
-    const BannerText = ({ banner }) => (
+    const BannerText = ({ banner, reverse=false }) => (
       <Grid 
         container
         size={{xs:12, md:4}} 
@@ -113,7 +115,7 @@ export default function BannerCarousel() {
       >
         <Slider {...settings}>
           {
-            bannerConstant.map((banner, index)=> (
+            bannerData.map((banner, index)=> (
               <div key={index}> 
                 <Grid 
                   container 

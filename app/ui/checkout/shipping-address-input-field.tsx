@@ -96,7 +96,10 @@ export default function ShippingAddressInputField({
             name="shipment_postal_code"
             control={control}
             defaultValue=""
-            rules={{ required: "Postal Code is required" }}
+            rules={{ 
+              required: "Postal Code is required", 
+              pattern: { value: /^\d{3,10}$/, message: 'Only Number and max 10 digits' },
+            }}
             render={({ field, fieldState }) => (
               <TextField
                 fullWidth

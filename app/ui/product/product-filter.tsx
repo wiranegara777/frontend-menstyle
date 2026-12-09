@@ -128,7 +128,6 @@ export default function ProductFilter({
           </Box>
         </Box>
       </Box>
-      {/* </Drawer> */}
     </Box>
   );
 }   

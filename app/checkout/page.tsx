@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Button, Grid, Paper, Skeleton, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { Backdrop, Box, Button, CircularProgress, Grid, Paper, Skeleton, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { useCart } from "@/app/providers/cart-provider";
 import { Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -32,8 +32,9 @@ const CheckoutView = () => {
   const { enqueueSnackbar } = useSnackbar()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
+  const { clear } = useCart()
 
   const [selectedItems, setSelectedItems] = useState([])
   
@@ -94,6 +95,7 @@ const CheckoutView = () => {
   }
 
   const onSubmit = async (data) => {
+    setIsLoading(true)
     // build order create params
     const params = {
       ...data,
@@ -118,24 +120,18 @@ const CheckoutView = () => {
       })
     }
 
-    console.log('data.payment_method', data.payment_method)
-    console.log('params', params)
-
     try {
       const res = await createCustomerOrderApi(params)
 
       if (res.status === 201) {
+        const order = await res.json()
         localStorage.removeItem(SELECTED_ITEM_KEY)
+        clear()
         enqueueSnackbar('Success Creating Order', { variant: 'success' })
-        router.push('/')
+        router.push(`/thankyou/${order?.id}`)
       // validation error from backend
       } else if (res.status === 422) {
         const apiErrors = await res.json()
-
-        // set each key-value errors to the respective field
-        // Object.entries(apiErrors.message).forEach(([field, messages]) => {
-        //   setError(field, { type: "server", message: messages[0] });
-        // });
 
         enqueueSnackbar(`Validation Error, ${JSON.stringify(apiErrors)}`, {
           variant: 'error'
@@ -149,6 +145,8 @@ const CheckoutView = () => {
       enqueueSnackbar("Something went wrong", {
         variant: 'error'
       })
+    } finally {
+      setIsLoading(false)
     }
   }
   
@@ -160,6 +158,14 @@ const CheckoutView = () => {
       onSubmit={handleSubmit(onSubmit)} 
       sx={{ mx: isMobile ? 1 : 12, mt: 2, mb: 6 }}
     >
+      <Backdrop
+        sx={(theme) => ({ color: '#fff', zIndex: theme.zIndex.drawer + 1}) }
+        open={isLoading}
+      >
+        <Typography>Please Wait, we are creating your order.</Typography>
+        <CircularProgress color="inherit" />
+      </Backdrop>
+
       <Typography 
         variant="h5" 
         sx={{ 
@@ -212,6 +218,7 @@ const CheckoutView = () => {
           <Button 
             size="large"
             type="submit" 
+            disabled={isLoading}
             variant="contained" 
             fullWidth 
           >

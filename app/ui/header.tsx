@@ -15,10 +15,10 @@ export default function Header() {
     const { count } = useCart()
     
     const handleSearch = (event: React.FormEvent) => {
-        if (query.trim()){
-            // navigates to /products?q=query
-            router.push(`/products?name=${encodeURIComponent(query)}`)
-        }
+      if (query.trim()){
+        // navigates to /products?q=query
+        router.push(`/products?name=${encodeURIComponent(query)}`)
+      }
     }
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -89,8 +89,8 @@ export default function Header() {
                       size="small"
                       onKeyDown={(e) => {
                           if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleSearch(e)
+                            e.preventDefault();
+                            handleSearch(e)
                           }
                       }}
                   />
@@ -203,6 +203,14 @@ export default function Header() {
                   variant="outlined"
                   label="Search Product"
                   size="small"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSearch(e)
+                      }
+                  }}
               />
           </Box>  
         </Stack>

@@ -64,7 +64,7 @@ const CartView = () => {
 
   return (
     <>
-      <Grid container>
+      <Grid sx={{px: 2}} container>
         <Grid size={{ xs: 12, md: 8 }} sx={{pr:2}}>
           <Typography sx={{m: 2}}>Cart Items </Typography>
          

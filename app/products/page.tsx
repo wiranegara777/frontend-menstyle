@@ -32,7 +32,7 @@ const ProductsView = () => {
   const query = searchParams.get('name')
   const router = useRouter()
   const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const pathname = usePathname()
 
   const [products, setProducts] = useState([])
@@ -183,12 +183,13 @@ const ProductsView = () => {
             <Typography 
                 variant="h6" 
                 color="secondary" 
-                sx={{ fontWeight:'medium' }}
+                sx={{ fontWeight:'medium', ml: isMobile ? 2 : 0 }}
               >
               PRODUCT LIST
             </Typography>
             <Box 
               sx={{
+                px: isMobile ? 2 : 0,
                 my: 2,
                 display: 'flex', 
                 justifyContent: 'space-between', 

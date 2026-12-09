@@ -7,13 +7,18 @@ export default async function Home() {
   const data = await res.json()
 
   const products = data?.data || []
-  
+  const reversed = [...products].reverse()
+
   return (
     <>
       <BannerCarousel />
       <ProductSection products={products} />
-      <BannerCarousel />
-      <ProductSection products={products}/> 
+      
+      <BannerCarousel reverse={true} />
+      <ProductSection 
+        title={'MEN STYLES'} 
+        products={reversed}
+      /> 
     </>
   );
 }

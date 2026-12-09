@@ -47,16 +47,15 @@ export default function Footer() {
     <>
       <Box sx={{mt:4, bgcolor: '#979797', py: 10}}>
         <Stack sx={{ textAlign:'center'}}>
-          <Typography> Lorem ipsum dolor, sit amet consectetur adipisicing elit </Typography>
-          <Typography> Incidunt consequuntur amet culpa cum itaque neque. </Typography>   
+          <Typography> This Website is created by Wiranegara Girinata </Typography>
+          <Typography> 2026 </Typography>   
         </Stack>
         
 
         <Box sx={{ gap: 5, mt:6, display: 'flex', justifyContent:'center', alignItems: 'center' }}>
-          <Typography>About</Typography>
-          <Typography>Careers</Typography>
-          <Typography>History</Typography>
-          <Typography>Blog</Typography>
+          <Typography>About Me</Typography>
+          <Typography >Github</Typography>
+          <Typography >Linkedin</Typography>
         </Box>
       </Box>
 
