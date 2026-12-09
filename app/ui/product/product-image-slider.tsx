@@ -24,7 +24,7 @@ export default function ProductImageSlider({ images }) {
     }
 
   return (
-    <Paper sx={{ mt: 2 }}>
+    <Paper sx={{ mt: 2, overflow: 'hidden', }}>
       <Slider {...settings}>
         {
           images.map((image, index)=> (
