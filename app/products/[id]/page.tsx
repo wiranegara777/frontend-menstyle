@@ -18,6 +18,8 @@ export default function ProductsDetailPage ({ params }) {
   const [product, setProduct] = useState({ 
     name: '',
     brand: {},
+    colour: {},
+    category: {},
     images: [] 
   })
   const [products, setProducts] = useState([])
@@ -97,21 +99,21 @@ export default function ProductsDetailPage ({ params }) {
                 textTransform:'uppercase' 
               }}
             >
-              {product.brand.name}
+              {product.brand?.name}
             </Typography>
             <Typography 
               sx={{ 
                 fontSize: '1.3rem' 
               }}
             >
-              {product.name}
+              {product?.name}
             </Typography>
 
             <Typography  
               color="primary"
               sx={{ fontSize: '2rem', fontWeight: 'bold', letterSpacing: 3, my:2}}
             > 
-              { formatRupiah(product.price) }
+              { formatRupiah(product?.price) }
             </Typography>
           </Box>
 
@@ -136,7 +138,7 @@ export default function ProductsDetailPage ({ params }) {
                 <Typography sx={{fontWeight: 'bold'}}>Category </Typography>
             </Grid>
             <Grid size={8}> 
-              <Typography>{product.category.name}</Typography>
+              <Typography>{product.category?.name}</Typography>
             </Grid>
           </Grid>
           <Divider sx={{my:1}} />
@@ -146,7 +148,7 @@ export default function ProductsDetailPage ({ params }) {
                 <Typography sx={{fontWeight: 'bold'}}>Brand </Typography>
             </Grid>
             <Grid size={8}> 
-              <Typography sx={{textTransform: 'uppercase'}}>{product.brand.name}</Typography>
+              <Typography sx={{textTransform: 'uppercase'}}>{product.brand?.name}</Typography>
             </Grid>
           </Grid>
           <Divider sx={{my:1}} />
@@ -156,7 +158,7 @@ export default function ProductsDetailPage ({ params }) {
                 <Typography sx={{fontWeight: 'bold'}}>Size </Typography>
             </Grid>
             <Grid size={8}> 
-              <Typography sx={{textTransform: 'uppercase'}}>{product.size}</Typography>
+              <Typography sx={{textTransform: 'uppercase'}}>{product?.size}</Typography>
             </Grid>
           </Grid>
           <Divider sx={{my:1}} />
@@ -166,7 +168,7 @@ export default function ProductsDetailPage ({ params }) {
                 <Typography sx={{fontWeight: 'bold'}}>Colour </Typography>
             </Grid>
             <Grid size={8}> 
-              <Typography>{product.colour.name}</Typography>
+              <Typography>{product.colour?.name}</Typography>
             </Grid>
           </Grid>
           <Divider sx={{my:1}} />
@@ -177,8 +179,8 @@ export default function ProductsDetailPage ({ params }) {
             </Grid>
             <Grid size={8}> 
               <Chip 
-                label={ product.stock > 0 ? 'In Stock' : 'Out of Stock' } 
-                color={ product.stock > 0 ? "success" : "error" }
+                label={ product?.stock > 0 ? 'In Stock' : 'Out of Stock' } 
+                color={ product?.stock > 0 ? "success" : "error" }
               />
             </Grid>
           </Grid>
@@ -189,7 +191,7 @@ export default function ProductsDetailPage ({ params }) {
                 <Typography sx={{fontWeight: 'bold'}}>Description </Typography>
             </Grid>
             <Grid size={8}> 
-              <Typography>{product.description}</Typography>
+              <Typography>{product?.description}</Typography>
             </Grid>
           </Grid>
           <Divider sx={{my:1}} />
